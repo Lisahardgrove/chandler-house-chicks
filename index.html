@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Chandler House Chicks — Fresh Eggs</title>
+<title>Fresh Vermont Rainbow Eggs, Chandler House Chicks</title>
 
 <!--
   ============================================================
@@ -87,7 +87,13 @@
       <header>
         <div class="logo"></div>
         <h1 id="biz-name">Chandler House Chicks</h1>
-        <p class="sub">Sign up to get a text when a new batch is ready. <span id="price-line">$12 per dozen.</span></p>
+        <p class="sub" style="margin-bottom:14px;">
+          Fresh rainbow eggs from fifty happy hens living their best life in Vermont.
+          Their eggs come in every shade: blue, green, brown, speckled. No two cartons look alike.
+        </p>
+        <p class="sub">
+          Sign up to get a text whenever a fresh batch is ready (late September). <span id="price-line">$12 per dozen.</span>
+        </p>
       </header>
 
       <div class="field">
@@ -154,7 +160,7 @@
   // ---- wire up branding ----
   document.getElementById("biz-name").textContent = BUSINESS_NAME;
   document.getElementById("price-line").textContent = "$" + PRICE + " per dozen.";
-  document.title = BUSINESS_NAME + " — Fresh Eggs";
+  document.title = "Fresh Vermont Rainbow Eggs, " + BUSINESS_NAME;
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -206,7 +212,7 @@
       btn.disabled = false; btn.textContent = "Sign up";
       // Most likely cause: this phone number already signed up.
       if (error.code === "23505") {
-        alert("Looks like this phone number is already signed up — you're all set!");
+        alert("Looks like this phone number is already signed up. You're all set!");
       } else {
         alert("Something went wrong saving your signup. Please try again, or text us.");
         console.error(error);
