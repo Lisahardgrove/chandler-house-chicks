@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chandler House Chicks — Fresh Eggs</title>
+
+<!--
+  ============================================================
+  CHANDLER HOUSE CHICKS — SIGNUP PAGE
+  This is the real, live signup page. It saves people to your
+  Supabase database.
+
+  To change things later, look for the CONFIG block just below.
+  - BUSINESS_NAME : the name shown at the top
+  - PRICE         : price per dozen
+  Fonts & colors  : in the :root block in the <style> section.
+  ============================================================
+-->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+  :root {
+    /* ---- Change colors & fonts here ---- */
+    --accent: #7C8C6F;        /* muted sage green */
+    --accent-dark: #5E6B53;
+    --ink: #1A1A1A;
+    --ink-soft: #6B6B6B;
+    --line: #E4E4E0;
+    --bg: #FFFFFF;
+    --field-bg: #FAFAF8;
+    --danger: #C0584F;
+    --radius: 8px;
+    --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    display: flex; justify-content: center;
+    padding: 64px 20px;
+  }
+  .col { width: 100%; max-width: 440px; }
+  .logo { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); margin-bottom: 20px; }
+  h1 { font-family: var(--font-display); font-size: 28px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .sub { color: var(--ink-soft); font-size: 15px; line-height: 1.6; margin: 0; }
+  header { margin-bottom: 36px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .field { margin-bottom: 18px; }
+  input[type=text], input[type=email], input[type=tel], textarea {
+    width: 100%; padding: 11px 13px; font-size: 15px; font-family: var(--font-body);
+    color: var(--ink); background: var(--field-bg); border: 1px solid var(--line);
+    border-radius: var(--radius); outline: none; transition: border-color .15s;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; }
+  .err { color: var(--danger); font-size: 12px; margin-top: 4px; display: block; }
+  .consent {
+    margin-top: 8px; padding: 16px; background: var(--field-bg);
+    border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .consent-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .consent input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+  .consent-text { font-size: 13px; line-height: 1.5; }
+  .fineprint { font-size: 11px; line-height: 1.55; color: var(--ink-soft); margin: 12px 0 0; }
+  button.submit {
+    width: 100%; margin-top: 24px; padding: 13px; font-size: 15px; font-weight: 600;
+    font-family: var(--font-body); color: #fff; background: var(--accent);
+    border: none; border-radius: var(--radius); cursor: pointer; transition: background .15s;
+  }
+  button.submit:hover { background: var(--accent-dark); }
+  button.submit:disabled { opacity: .6; cursor: default; }
+  .privacy { font-size: 11px; color: var(--ink-soft); text-align: center; margin-top: 16px; line-height: 1.5; }
+  .done { text-align: center; padding-top: 40px; }
+  .done .logo { margin: 0 auto 24px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="col">
+    <!-- FORM -->
+    <div id="form-view">
+      <header>
+        <div class="logo"></div>
+        <h1 id="biz-name">Chandler House Chicks</h1>
+        <p class="sub">Sign up to get a text when a new batch is ready. <span id="price-line">$12 per dozen.</span></p>
+      </header>
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input type="text" id="name" placeholder="Jane Doe" />
+        <span class="err hidden" id="err-name">Required</span>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="jane@example.com" />
+        <span class="err hidden" id="err-email">Enter a valid email</span>
+      </div>
+      <div class="field">
+        <label for="phone">Mobile phone</label>
+        <input type="tel" id="phone" placeholder="(802) 555-0123" />
+        <span class="err hidden" id="err-phone">Enter a valid phone number</span>
+      </div>
+      <div class="field">
+        <label for="address">Address</label>
+        <textarea id="address" rows="2" placeholder="Street, City, State, ZIP"></textarea>
+        <span class="err hidden" id="err-address">Required</span>
+      </div>
+      <div class="field">
+        <label for="venmo">Venmo handle</label>
+        <input type="text" id="venmo" placeholder="@jane-doe" />
+        <span class="err hidden" id="err-venmo">Required</span>
+      </div>
+
+      <div class="consent">
+        <label class="consent-row">
+          <input type="checkbox" id="sms" />
+          <span class="consent-text">Text me when eggs are available.</span>
+        </label>
+        <p class="fineprint">
+          By checking this box you agree to receive recurring SMS messages about egg
+          availability and order coordination at the number provided, sent via an automated
+          system. Consent is not a condition of purchase. Message &amp; data rates may apply.
+          Message frequency varies. Reply <strong>STOP</strong> to unsubscribe at any time,
+          or <strong>HELP</strong> for help.
+        </p>
+      </div>
+
+      <button class="submit" id="submit-btn">Sign up</button>
+      <p class="privacy">We use your info only to coordinate egg orders. We never share or sell it.</p>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="done-view" class="done hidden">
+      <div class="logo"></div>
+      <h1>You're on the list</h1>
+      <p class="sub" id="done-msg">Thanks! We'll let you know when a fresh batch is ready.</p>
+    </div>
+  </div>
+
+<script>
+  // ============================================================
+  //  CONFIG — your live Supabase connection. Already filled in.
+  // ============================================================
+  const SUPABASE_URL = "https://mwidfmvgexcuiqsuseba.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_v2Cdb-z5EPpuK3uPb5A1bg_0L_BW8AT";
+  const BUSINESS_NAME = "Chandler House Chicks";
+  const PRICE = 12;
+
+  // ---- wire up branding ----
+  document.getElementById("biz-name").textContent = BUSINESS_NAME;
+  document.getElementById("price-line").textContent = "$" + PRICE + " per dozen.";
+  document.title = BUSINESS_NAME + " — Fresh Eggs";
+
+  const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = (id) => document.getElementById(id);
+  const fields = ["name", "email", "phone", "address", "venmo"];
+
+  function showErr(id, show) { $("err-" + id).classList.toggle("hidden", !show); }
+
+  function validate() {
+    let ok = true;
+    fields.forEach((f) => {
+      const empty = !$(f).value.trim();
+      showErr(f, empty);
+      if (empty) ok = false;
+    });
+    const email = $("email").value.trim();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showErr("email", true); ok = false; }
+    const phone = $("phone").value.replace(/\D/g, "");
+    if ($("phone").value.trim() && phone.length < 10) { showErr("phone", true); ok = false; }
+    return ok;
+  }
+
+  // Turn what they typed into a clean +1XXXXXXXXXX phone format
+  function normalizePhone(raw) {
+    const digits = raw.replace(/\D/g, "");
+    if (digits.length === 10) return "+1" + digits;
+    if (digits.length === 11 && digits[0] === "1") return "+" + digits;
+    return "+" + digits;
+  }
+
+  $("submit-btn").addEventListener("click", async () => {
+    if (!validate()) return;
+    const btn = $("submit-btn");
+    btn.disabled = true; btn.textContent = "Signing up…";
+
+    const optedIn = $("sms").checked;
+    const record = {
+      name: $("name").value.trim(),
+      email: $("email").value.trim(),
+      phone: normalizePhone($("phone").value),
+      address: $("address").value.trim(),
+      venmo: $("venmo").value.trim(),
+      sms_opt_in: optedIn,
+    };
+
+    const { error } = await db.from("signups").insert(record);
+
+    if (error) {
+      btn.disabled = false; btn.textContent = "Sign up";
+      // Most likely cause: this phone number already signed up.
+      if (error.code === "23505") {
+        alert("Looks like this phone number is already signed up — you're all set!");
+      } else {
+        alert("Something went wrong saving your signup. Please try again, or text us.");
+        console.error(error);
+      }
+      return;
+    }
+
+    // success
+    const first = record.name.split(" ")[0];
+    $("done-msg").textContent = optedIn
+      ? "Thanks, " + first + ". We'll text you the moment a fresh batch is ready."
+      : "Thanks, " + first + ". We'll email you when a fresh batch is ready.";
+    $("form-view").classList.add("hidden");
+    $("done-view").classList.remove("hidden");
+    window.scrollTo(0, 0);
+  });
+</script>
+</body>
+</html>
