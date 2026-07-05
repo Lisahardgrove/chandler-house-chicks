@@ -98,28 +98,36 @@
 
       <div class="field">
         <label for="name">Name</label>
-        <input type="text" id="name" placeholder="Jane Doe" />
+        <input type="text" id="name" name="name" autocomplete="name" placeholder="Henrietta Peckington" />
         <span class="err hidden" id="err-name">Required</span>
       </div>
       <div class="field">
         <label for="email">Email</label>
-        <input type="email" id="email" placeholder="jane@example.com" />
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="henny@thecoop.com" />
         <span class="err hidden" id="err-email">Enter a valid email</span>
       </div>
       <div class="field">
         <label for="phone">Mobile phone</label>
-        <input type="tel" id="phone" placeholder="(802) 555-0123" />
+        <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="(802) 555-0123" />
         <span class="err hidden" id="err-phone">Enter a valid phone number</span>
       </div>
       <div class="field">
         <label for="address">Address</label>
-        <textarea id="address" rows="2" placeholder="Street, City, State, ZIP"></textarea>
+        <textarea id="address" name="address" autocomplete="street-address" rows="2" placeholder="14 Nesting Box Lane, Coopville, VT 05000"></textarea>
         <span class="err hidden" id="err-address">Required</span>
       </div>
       <div class="field">
-        <label for="venmo">Venmo handle</label>
-        <input type="text" id="venmo" placeholder="@jane-doe" />
-        <span class="err hidden" id="err-venmo">Required</span>
+        <label for="pay_method">Preferred payment</label>
+        <select id="pay_method" name="pay_method" style="width:100%; padding:11px 13px; font-size:15px; font-family:var(--font-body); color:var(--ink); background:var(--field-bg); border:1px solid var(--line); border-radius:var(--radius); outline:none;">
+          <option value="venmo">Venmo</option>
+          <option value="zelle">Zelle (uses your phone or email above)</option>
+          <option value="either">Either works</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="venmo">Venmo handle <span style="color:var(--ink-soft); font-weight:400;">(optional if using Zelle)</span></label>
+        <input type="text" id="venmo" name="venmo" autocomplete="off" placeholder="@egg-obsessed" />
+        <span class="err hidden" id="err-venmo">Required for Venmo payment</span>
       </div>
 
       <div class="consent">
@@ -165,7 +173,7 @@
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const $ = (id) => document.getElementById(id);
-  const fields = ["name", "email", "phone", "address", "venmo"];
+  const fields = ["name", "email", "phone", "address"];
 
   function showErr(id, show) { $("err-" + id).classList.toggle("hidden", !show); }
 
@@ -180,6 +188,11 @@
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showErr("email", true); ok = false; }
     const phone = $("phone").value.replace(/\D/g, "");
     if ($("phone").value.trim() && phone.length < 10) { showErr("phone", true); ok = false; }
+    // Venmo handle only required if they chose Venmo as their payment method
+    const payMethod = $("pay_method").value;
+    const needsVenmo = payMethod === "venmo" || payMethod === "either";
+    const venmoEmpty = !$("venmo").value.trim();
+    if (needsVenmo && venmoEmpty) { showErr("venmo", true); ok = false; } else { showErr("venmo", false); }
     return ok;
   }
 
@@ -203,6 +216,7 @@
       phone: normalizePhone($("phone").value),
       address: $("address").value.trim(),
       venmo: $("venmo").value.trim(),
+      pay_method: $("pay_method").value,
       sms_opt_in: optedIn,
     };
 
