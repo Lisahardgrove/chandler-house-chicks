@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Fresh Vermont Rainbow Eggs, Chandler House Chicks</title>
+<title>Happy Rainbow Eggs</title>
 
 <!--
   ============================================================
-  CHANDLER HOUSE CHICKS — SIGNUP PAGE
+  HAPPY RAINBOW EGGS — SIGNUP PAGE
   This is the real, live signup page. It saves people to your
   Supabase database.
 
@@ -86,7 +86,7 @@
     <div id="form-view">
       <header>
         <div class="logo"></div>
-        <h1 id="biz-name">Chandler House Chicks</h1>
+        <h1 id="biz-name">Happy Rainbow Eggs</h1>
         <p class="sub" style="margin-bottom:14px;">
           Fresh rainbow eggs from fifty happy hens living their best life in Vermont.
           Their eggs come in every shade: blue, green, brown, speckled. No two cartons look alike.
@@ -162,13 +162,13 @@
   // ============================================================
   const SUPABASE_URL = "https://mwidfmvgexcuiqsuseba.supabase.co";
   const SUPABASE_KEY = "sb_publishable_v2Cdb-z5EPpuK3uPb5A1bg_0L_BW8AT";
-  const BUSINESS_NAME = "Chandler House Chicks";
+  const BUSINESS_NAME = "Happy Rainbow Eggs";
   const PRICE = 12;
 
   // ---- wire up branding ----
   document.getElementById("biz-name").textContent = BUSINESS_NAME;
   document.getElementById("price-line").textContent = "$" + PRICE + " per dozen.";
-  document.title = "Fresh Vermont Rainbow Eggs, " + BUSINESS_NAME;
+  document.title = BUSINESS_NAME;
 
   const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
